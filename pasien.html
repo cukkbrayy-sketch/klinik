@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwal Dokter - Pasien</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/customization.css">
+  <style>
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 120px; /* Adjust based on sticky header height */
+    }
+    .card-link {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: transform 0.2s ease-in-out;
+    }
+    .card-link:hover {
+      transform: translateY(-5px);
+    }
+    /* Visual indicator for active status filter */
+    .card-link.active-filter .card {
+      border: 2px solid rgba(13,110,253,0.9);
+      box-shadow: 0 6px 20px rgba(13,110,253,0.08);
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="#">
+      <i class="bi bi-heart-pulse me-2"></i>Rumah Sakit - Jadwal Dokter
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <button class="btn btn-primary btn-sm me-2" onclick="showDailyScheduleModal()">
+            <i class="bi bi-calendar-event me-1"></i>Jadwal Hari Ini
+          </button>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-bell-fill"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge" style="display: none;"></span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationDropdown" id="notificationList">
+            <!-- Notifications will be appended here -->
+          </ul>
+        </li>
+        <li class="nav-item">
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm" onclick="logout()">
+              <i class="bi bi-box-arrow-right me-2"></i>Keluar
+            </button>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+
+
+<div class="container py-5">
+  <div id="notificationContainer" class="alert-container mb-4"></div>
+  <div class="row mb-4">
+    <div class="col-lg-8 mx-auto text-center">
+      <div class="patient-hero">
+        <h1 class="fw-bold">Jadwal Dokter Rumah Sakit</h1>
+        <p>Informasi jadwal praktik dokter hari ini. Cari dokter sesuai kebutuhan kesehatan Anda.</p>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <div class="item"><span class="badge-legend" style="background:#198754"></span> Hadir</div>
+        <div class="item"><span class="badge-legend" style="background:#dc3545"></span> Libur</div>
+        <div class="item"><span class="badge-legend" style="background:#ffc107;border:1px solid rgba(0,0,0,0.08)"></span> Terlambat</div>
+        <div class="item"><span class="badge-legend" style="background:#0dcaf0"></span> Reguler</div>
+      </div>
+    </div>
+  </div>
+
+
+
+<!-- Daily Schedule Modal -->
+<div class="modal fade" id="dailyScheduleModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">
+          <i class="bi bi-calendar-event me-2"></i>
+          <span id="dailyScheduleTitle">Jadwal Hari Ini</span>
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Day selector buttons -->
+        <div class="mb-4">
+          <label class="form-label mb-2"><strong>Pilih Hari:</strong></label>
+          <div class="btn-group w-100 flex-wrap" role="group" id="dailyModalDayButtons">
+            <input type="radio" class="btn-check" name="modalDayFilter" id="modalDaySenin" value="Senin" autocomplete="off">
+            <label class="btn btn-outline-primary btn-sm" for="modalDaySenin">Senin</label>
+
+            <input type="radio" class="btn-check" name="modalDayFilter" id="modalDaySelasa" value="Selasa" autocomplete="off">
+            <label class="btn btn-outline-primary btn-sm" for="modalDaySelasa">Selasa</label>
+
+            <input type="radio" class="btn-check" name="modalDayFilter" id="modalDayRabu" value="Rabu" autocomplete="off">
+            <label class="btn btn-outline-primary btn-sm" for="modalDayRabu">Rabu</label>
+
+            <input type="radio" class="btn-check" name="modalDayFilter" id="modalDayKamis" value="Kamis" autocomplete="off">
+            <label class="btn btn-outline-primary btn-sm" for="modalDayKamis">Kamis</label>
+
+            <input type="radio" class="btn-check" name="modalDayFilter" id="modalDayJumat" value="Jumat" autocomplete="off">
+            <label class="btn btn-outline-primary btn-sm" for="modalDayJumat">Jumat</label>
+          </div>
+        </div>
+        
+        <!-- Schedule content -->
+        <div id="dailyScheduleContent" style="max-height: 500px; overflow-y: auto;">
+          <!-- Daily schedule will be populated here -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Doctor Details Modal -->
+<div class="modal fade" id="doctorModal" tabindex="-1">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Detail Dokter</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img src="" alt="Foto Dokter" class="doctor-photo rounded-circle mb-3" style="width:120px;height:120px;object-fit:cover;">
+        <h5 class="doctor-name mb-0"></h5>
+        <small class="doctor-poli text-muted d-block mb-2"></small>
+        <p class="mb-1"><strong>Jam:</strong> <span class="doctor-jam"></span></p>
+        <p class="mb-1"><strong>Status:</strong> <span class="doctor-status"></span></p>
+        <p class="mb-1"><strong>Keterangan:</strong> <span class="doctor-keterangan text-muted"></span></p>
+        <p class="mb-0"><small class="text-muted">Tanggal: <span class="doctor-tanggal"></span></small></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <div class="row mb-4">
+    <div class="col-11 col-md-8 col-lg-6 mx-auto">
+      <div class="input-group">
+        <input type="text" class="form-control" id="searchPasien" placeholder="Cari dokter atau spesialisasi...">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+      </div>
+      <small class="text-muted d-block mt-2">Ketik nama dokter atau spesialisasi untuk mencari</small>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-4">
+      <a href="#hadir" class="card-link">
+        <div class="card text-center shadow-sm h-100">
+            <div class="card-body">
+                <i class="bi bi-check-circle-fill text-success fs-2 mb-2"></i>
+                <h5 class="card-title">Hadir</h5>
+                <p class="card-text fs-4 fw-bold" id="countHadir">0</p>
+            </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="#libur" class="card-link">
+        <div class="card text-center shadow-sm h-100">
+            <div class="card-body">
+                <i class="bi bi-x-circle-fill text-danger fs-2 mb-2"></i>
+                <h5 class="card-title">Libur</h5>
+                <p class="card-text fs-4 fw-bold" id="countLibur">0</p>
+            </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="#terlambat" class="card-link">
+        <div class="card text-center shadow-sm h-100">
+            <div class="card-body">
+                <i class="bi bi-clock-fill text-warning fs-2 mb-2"></i>
+                <h5 class="card-title">Terlambat</h5>
+                <p class="card-text fs-4 fw-bold" id="countTerlambat">0</p>
+            </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div id="search-anchor" style="height: 1px; position: relative; top: -100px;"></div>
+  <div class="row g-4 mt-4" id="jadwal">
+    <!-- Jadwal cards will be loaded here -->
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api-helper.js"></script>
+<script src="js/storage-manager.js"></script>
+<script src="js/data.js"></script>
+<script src="js/pasien.js"></script>
+</body>
+</html>
